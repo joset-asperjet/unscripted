@@ -36,7 +36,7 @@ export default function AdminLoginPage() {
       });
 
       if (authError) {
-        throw new Error('Credenciales incorrectas. Verifica tu correo y contraseña.');
+        throw new Error(`Error de acceso: ${authError.message}`);
       }
 
       navigate('/admin', { replace: true });
