@@ -51,8 +51,9 @@ const COPY = {
     generatingPass: 'Generando tu pase QR...',
     generatePassCta: 'Generar mi Guestlist QR',
     passReadyTitle: '¡Tu pase está listo!',
-    passReadyDesc: 'Descarga esta imagen y preséntala en la entrada junto con tu documento.',
-    downloadPassCta: 'Descargar imagen del pase',
+    passReadyDesc: 'Preséntalo en la entrada junto con tu documento de identidad.',
+    savePassHint:
+      'Toma un pantallazo de tu pase o mantén presionada la imagen y selecciona «Guardar en Fotos / Imágenes» para guardarlo en tu celular.',
     errorFillFields: 'Por favor completa todos los campos para continuar.',
     errorCompleteSteps: 'Completa los 2 pasos previos para desbloquear tu Guestlist QR.',
     errorUpload: 'Error al subir la imagen del pase: ',
@@ -94,8 +95,9 @@ const COPY = {
     generatingPass: 'Generating your QR pass...',
     generatePassCta: 'Generate my Guestlist QR',
     passReadyTitle: 'Your pass is ready!',
-    passReadyDesc: 'Download this image and show it at the door along with your ID.',
-    downloadPassCta: 'Download pass image',
+    passReadyDesc: 'Show it at the door along with your ID.',
+    savePassHint:
+      'Take a screenshot of your pass, or press and hold the image and select “Save to Photos / Images” to keep it on your phone.',
     errorFillFields: 'Please fill in all fields to continue.',
     errorCompleteSteps: 'Complete both steps above to unlock your Guestlist QR.',
     errorUpload: 'Error uploading pass image: ',
@@ -548,15 +550,9 @@ export default function GuestlistPage() {
                 <img src={generatedPass.dataUrl} alt="Guestlist QR Pass" />
               </div>
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                <button
-                  type="button"
-                  onClick={handleDownloadPass}
-                  className="btn btn-primary btn-full"
-                >
-                  <Download size={18} />
-                  {t.downloadPassCta}
-                </button>
+              <div className="alert alert-info" style={{ marginBottom: 0 }}>
+                <Download size={18} style={{ flexShrink: 0, marginTop: 2 }} />
+                <span>{t.savePassHint}</span>
               </div>
             </div>
           )}
