@@ -220,10 +220,18 @@ export async function generateGuestPass({ fullName, documentNumber, qrValue, lan
   ctx.font = '700 32px "Space Grotesk", "Inter", sans-serif';
   ctx.fillText(documentNumber, leftX, docLabelY + 26);
 
-  // Bottom event metadata
+  // Bottom event metadata + 10:30 PM cap
+  ctx.fillStyle = '#38bdf8';
+  ctx.font = '700 18px "Space Grotesk", "Inter", sans-serif';
+  ctx.fillText(
+    lang === 'en' ? 'GUESTLIST VALID UNTIL 10:30 PM' : 'GUESTLIST VÁLIDO HASTA LAS 10:30 PM',
+    leftX,
+    canvasHeight - 66
+  );
+
   ctx.fillStyle = '#64748b';
-  ctx.font = '500 17px "Inter", sans-serif';
-  ctx.fillText('UNSCRIPTED  •  04.DIC.2026  •  SALÓN AMADOR', leftX, canvasHeight - 40);
+  ctx.font = '500 16px "Inter", sans-serif';
+  ctx.fillText('UNSCRIPTED  •  04.DIC.2026  •  SALÓN AMADOR', leftX, canvasHeight - 36);
 
   // Export dataUrl & Blob
   const dataUrl = canvas.toDataURL('image/png', 0.95);

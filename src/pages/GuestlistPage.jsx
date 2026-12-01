@@ -50,14 +50,16 @@ const COPY = {
     step1BtnDone: 'Perfil visitado (@unscripted.exp)',
     step1BtnIdle: 'Ir a seguir a @unscripted.exp',
     step2Badge: 'Paso 2 de 2',
-    step2Title: 'Ayúdanos a compartir el flyer del evento',
-    step2Desc: 'Comparte el flyer en tus historias o con tus amigos para correr la voz.',
+    step2Title: 'Comparte el flyer y etiqueta a @unscripted.exp',
+    step2DescPrefix: 'Sube el flyer a tus historias de Instagram etiquetando a ',
+    step2DescSuffix: '. Puedes descargarlo abajo, mantener presionada la imagen o tomar un pantallazo.',
     step2BtnDone: 'Flyer listo para compartir',
     step2BtnIdle: 'Compartir / Descargar Flyer',
     generatingPass: 'Generando tu pase QR...',
     generatePassCta: 'Generar mi Guestlist QR',
     passReadyTitle: '¡Tu pase está listo!',
     passReadyDesc: 'Preséntalo en la entrada junto con tu documento de identidad.',
+    passCapNotice: 'Importante: Guestlist válido únicamente hasta las 10:30 PM.',
     savePassHint:
       'Toma un pantallazo de tu pase o mantén presionada la imagen y selecciona «Guardar en Fotos / Imágenes» para guardarlo en tu celular.',
     errorFillFields: 'Por favor completa todos los campos para continuar.',
@@ -99,14 +101,16 @@ const COPY = {
     step1BtnDone: 'Profile visited (@unscripted.exp)',
     step1BtnIdle: 'Follow @unscripted.exp',
     step2Badge: 'Step 2 of 2',
-    step2Title: 'Help us share the event flyer',
-    step2Desc: 'Share the flyer on your stories or with your friends to spread the word.',
+    step2Title: 'Share the flyer & tag @unscripted.exp',
+    step2DescPrefix: 'Post the flyer on your Instagram Stories and tag ',
+    step2DescSuffix: '. You can download it below, press & hold the image, or take a screenshot.',
     step2BtnDone: 'Flyer ready to share',
     step2BtnIdle: 'Share / Download Flyer',
     generatingPass: 'Generating your QR pass...',
     generatePassCta: 'Generate my Guestlist QR',
     passReadyTitle: 'Your pass is ready!',
     passReadyDesc: 'Show it at the door along with your ID.',
+    passCapNotice: 'Important: Guestlist valid until 10:30 PM only.',
     savePassHint:
       'Take a screenshot of your pass, or press and hold the image and select “Save to Photos / Images” to keep it on your phone.',
     errorFillFields: 'Please fill in all fields to continue.',
@@ -538,15 +542,36 @@ export default function GuestlistPage() {
                   </button>
                 </div>
 
-                {/* Requirement 2: Share Flyer */}
+                {/* Requirement 2: Share Flyer & Tag @unscripted.exp */}
                 <div className={`task-card ${sharedFlyer ? 'completed' : ''}`}>
                   <div className="task-header">
                     <div>
                       <div className="task-badge">{t.step2Badge}</div>
                       <div className="task-title">{t.step2Title}</div>
-                      <div className="task-desc">{t.step2Desc}</div>
+                      <div className="task-desc">
+                        {t.step2DescPrefix}
+                        <strong>@unscripted.exp</strong>
+                        {t.step2DescSuffix}
+                      </div>
                     </div>
                     {sharedFlyer && <CheckCircle2 size={22} color="#34d399" style={{ flexShrink: 0 }} />}
+                  </div>
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'center',
+                      marginBottom: 12,
+                      borderRadius: 10,
+                      overflow: 'hidden',
+                      border: '1px solid rgba(255,255,255,0.1)',
+                      background: '#0a1020',
+                    }}
+                  >
+                    <img
+                      src="/global-underground.png"
+                      alt="Global Underground Flyer"
+                      style={{ maxHeight: 150, width: 'auto', display: 'block' }}
+                    />
                   </div>
                   <button
                     type="button"
@@ -602,6 +627,11 @@ export default function GuestlistPage() {
 
               <div className="pass-preview-wrap">
                 <img src={generatedPass.dataUrl} alt="Guestlist QR Pass" />
+              </div>
+
+              <div className="alert alert-warning" style={{ marginBottom: 10, fontWeight: 600 }}>
+                <AlertTriangle size={18} style={{ flexShrink: 0, marginTop: 1 }} />
+                <span>{t.passCapNotice}</span>
               </div>
 
               <div className="alert alert-info" style={{ marginBottom: 0 }}>
