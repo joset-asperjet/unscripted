@@ -15,8 +15,78 @@ import {
 } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 
+const ADMIN_COPY = {
+  es: {
+    badge: 'PANEL ADMINISTRATIVO',
+    title: 'Guestlist — Global Underground 2026',
+    connectedAs: 'Conectado como',
+    viewPublicForm: 'Ver formulario público',
+    logout: 'Cerrar sesión',
+    totalRegistered: 'Total registrados',
+    registeredToday: 'Registrados hoy',
+    showingInTable: 'Mostrando en tabla',
+    searchPlaceholder: 'Buscar por nombre, documento o celular...',
+    refresh: 'Actualizar',
+    exportCsv: 'Exportar CSV',
+    colName: 'Nombre completo',
+    colPhone: 'Teléfono celular',
+    colDoc: 'Documento',
+    colDate: 'Fecha registro',
+    colQr: 'Pase QR',
+    loading: 'Cargando registros...',
+    empty: 'No hay invitados registrados todavía.',
+    viewQr: 'Ver QR',
+    viewQrTitle: 'Ver imagen del pase con QR',
+    deleteTitle: 'Eliminar registro',
+    confirmDelete: (name) => `¿Eliminar el registro de ${name}?`,
+    deleteError: 'Error al eliminar: ',
+    loadError: 'No se pudieron cargar los registros.',
+    close: 'Cerrar',
+    docShort: 'Doc',
+    phoneShort: 'Tel',
+    downloadQr: 'Abrir / Descargar imagen QR',
+    csvHeaders: ['Nombre Completo', 'Telefono', 'Documento', 'Codigo QR', 'URL Imagen', 'Fecha'],
+    locale: 'es-CO',
+  },
+  en: {
+    badge: 'ADMIN PANEL',
+    title: 'Guestlist — Global Underground 2026',
+    connectedAs: 'Signed in as',
+    viewPublicForm: 'View public form',
+    logout: 'Sign out',
+    totalRegistered: 'Total registered',
+    registeredToday: 'Registered today',
+    showingInTable: 'Showing in table',
+    searchPlaceholder: 'Search by name, ID document or phone...',
+    refresh: 'Refresh',
+    exportCsv: 'Export CSV',
+    colName: 'Full name',
+    colPhone: 'Phone number',
+    colDoc: 'ID Document',
+    colDate: 'Registered at',
+    colQr: 'QR Pass',
+    loading: 'Loading registrations...',
+    empty: 'No guests registered yet.',
+    viewQr: 'View QR',
+    viewQrTitle: 'View QR pass image',
+    deleteTitle: 'Delete record',
+    confirmDelete: (name) => `Delete registration for ${name}?`,
+    deleteError: 'Error deleting record: ',
+    loadError: 'Could not load registrations.',
+    close: 'Close',
+    docShort: 'ID',
+    phoneShort: 'Phone',
+    downloadQr: 'Open / Download QR image',
+    csvHeaders: ['Full Name', 'Phone', 'ID Document', 'QR Code', 'Image URL', 'Date'],
+    locale: 'en-US',
+  },
+};
+
 export default function AdminDashboardPage() {
   const navigate = useNavigate();
+  const [lang, setLang] = useState('es');
+  const t = ADMIN_COPY[lang];
+
   const [session, setSession] = useState(null);
   const [checkingAuth, setCheckingAuth] = useState(true);
 
@@ -68,7 +138,7 @@ export default function AdminDashboardPage() {
       if (fetchError) throw fetchError;
       setGuests(data || []);
     } catch (err) {
-      setError(err.message || 'No se pudieron cargar los registros.');
+      setError(err.message || t.loadError);
     } finally {
       setLoading(false);
     }
@@ -88,13 +158,13 @@ export default function AdminDashboardPage() {
   };
 
   const handleDelete = async (guest) => {
-    if (!window.confirm(`¿Eliminar el registro de ${guest.full_name}?`)) return;
+    if (!window.confirm(t.confirmDelete(guest.full_name))) return;
     try {
       const { error: delError } = await supabase.from('guests').delete().eq('id', guest.id);
       if (delError) throw delError;
       setGuests((prev) => prev.filter((g) => g.id !== guest.id));
     } catch (err) {
-      alert(`Error al eliminar: ${err.message}`);
+      alert(`${t.deleteError}${err.message}`);
     }
   };
 
@@ -116,16 +186,15 @@ export default function AdminDashboardPage() {
   }, [guests]);
 
   const handleExportCSV = () => {
-    const headers = ['Nombre Completo', 'Telefono', 'Documento', 'Codigo QR', 'URL Imagen', 'Fecha'];
     const rows = filteredGuests.map((g) => [
       `"${(g.full_name || '').replace(/"/g, '""')}"`,
       `"${(g.phone || '').replace(/"/g, '""')}"`,
       `"${(g.document_number || '').replace(/"/g, '""')}"`,
       `"${(g.qr_code_value || '').replace(/"/g, '""')}"`,
       `"${(g.pass_image_url || '').replace(/"/g, '""')}"`,
-      `"${new Date(g.created_at).toLocaleString('es-CO')}"`,
+      `"${new Date(g.created_at).toLocaleString(t.locale)}"`,
     ]);
-    const csvContent = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+    const csvContent = [t.csvHeaders.join(','), ...rows.map((r) => r.join(','))].join('\n');
     const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -146,30 +215,46 @@ export default function AdminDashboardPage() {
   }
 
   return (
-    <div className="page-wrapper">
+    <div className="page-wrapper" style={{ justifyContent: 'flex-start', paddingTop: 28 }}>
       <div className="admin-container">
         {/* Top bar */}
         <div className="admin-topbar">
           <div>
             <div className="brand-pill" style={{ marginBottom: 6 }}>
               <Users size={13} />
-              PANEL ADMINISTRATIVO
+              {t.badge}
             </div>
             <h1 className="brand-title" style={{ fontSize: '1.85rem' }}>
-              Guestlist — Global Underground 2026
+              {t.title}
             </h1>
             <p className="brand-subtitle" style={{ marginTop: 2 }}>
-              Conectado como {session?.user?.email}
+              {t.connectedAs} {session?.user?.email}
             </p>
           </div>
 
-          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+            <div className="lang-switch" style={{ marginBottom: 0 }} role="group" aria-label="Language selector">
+              <button
+                type="button"
+                onClick={() => setLang('es')}
+                className={`lang-btn ${lang === 'es' ? 'active' : ''}`}
+              >
+                ES
+              </button>
+              <button
+                type="button"
+                onClick={() => setLang('en')}
+                className={`lang-btn ${lang === 'en' ? 'active' : ''}`}
+              >
+                EN
+              </button>
+            </div>
             <Link to="/" className="btn btn-secondary btn-sm">
-              Ver formulario público
+              {t.viewPublicForm}
             </Link>
             <button onClick={handleLogout} className="btn btn-danger btn-sm">
               <LogOut size={15} />
-              Cerrar sesión
+              {t.logout}
             </button>
           </div>
         </div>
@@ -177,19 +262,19 @@ export default function AdminDashboardPage() {
         {/* Stats */}
         <div className="stats-grid">
           <div className="stat-card">
-            <div className="stat-label">Total registrados</div>
+            <div className="stat-label">{t.totalRegistered}</div>
             <div className="stat-value" style={{ color: '#38bdf8' }}>
               {guests.length}
             </div>
           </div>
           <div className="stat-card">
-            <div className="stat-label">Registrados hoy</div>
+            <div className="stat-label">{t.registeredToday}</div>
             <div className="stat-value" style={{ color: '#ff4b8b' }}>
               {todayCount}
             </div>
           </div>
           <div className="stat-card">
-            <div className="stat-label">Mostrando en tabla</div>
+            <div className="stat-label">{t.showingInTable}</div>
             <div className="stat-value">{filteredGuests.length}</div>
           </div>
         </div>
@@ -202,7 +287,7 @@ export default function AdminDashboardPage() {
               <input
                 type="text"
                 className="input"
-                placeholder="Buscar por nombre, documento o celular..."
+                placeholder={t.searchPlaceholder}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
@@ -215,7 +300,7 @@ export default function AdminDashboardPage() {
                 disabled={loading}
               >
                 <RefreshCw size={15} className={loading ? 'spin' : ''} />
-                Actualizar
+                {t.refresh}
               </button>
               <button
                 onClick={handleExportCSV}
@@ -223,7 +308,7 @@ export default function AdminDashboardPage() {
                 disabled={filteredGuests.length === 0}
               >
                 <FileSpreadsheet size={15} />
-                Exportar CSV
+                {t.exportCsv}
               </button>
             </div>
           </div>
@@ -239,24 +324,24 @@ export default function AdminDashboardPage() {
             <table>
               <thead>
                 <tr>
-                  <th>Nombre completo</th>
-                  <th>Teléfono celular</th>
-                  <th>Documento</th>
-                  <th>Fecha registro</th>
-                  <th style={{ textAlign: 'right' }}>Pase QR</th>
+                  <th>{t.colName}</th>
+                  <th>{t.colPhone}</th>
+                  <th>{t.colDoc}</th>
+                  <th>{t.colDate}</th>
+                  <th style={{ textAlign: 'right' }}>{t.colQr}</th>
                 </tr>
               </thead>
               <tbody>
                 {loading && guests.length === 0 ? (
                   <tr>
                     <td colSpan={5} style={{ textAlign: 'center', padding: 36, color: 'var(--text-muted)' }}>
-                      Cargando registros...
+                      {t.loading}
                     </td>
                   </tr>
                 ) : filteredGuests.length === 0 ? (
                   <tr>
                     <td colSpan={5} style={{ textAlign: 'center', padding: 36, color: 'var(--text-muted)' }}>
-                      No hay invitados registrados todavía.
+                      {t.empty}
                     </td>
                   </tr>
                 ) : (
@@ -270,7 +355,7 @@ export default function AdminDashboardPage() {
                         </code>
                       </td>
                       <td style={{ color: 'var(--text-secondary)', fontSize: '0.84rem' }}>
-                        {new Date(guest.created_at).toLocaleString('es-CO', {
+                        {new Date(guest.created_at).toLocaleString(t.locale, {
                           day: '2-digit',
                           month: 'short',
                           hour: '2-digit',
@@ -283,15 +368,15 @@ export default function AdminDashboardPage() {
                             onClick={() => setSelectedGuest(guest)}
                             className="btn btn-secondary btn-sm"
                             disabled={!guest.pass_image_url}
-                            title="Ver imagen del pase con QR"
+                            title={t.viewQrTitle}
                           >
                             <QrCode size={15} />
-                            Ver QR
+                            {t.viewQr}
                           </button>
                           <button
                             onClick={() => handleDelete(guest)}
                             className="btn btn-danger btn-sm"
-                            title="Eliminar registro"
+                            title={t.deleteTitle}
                           >
                             <Trash2 size={15} />
                           </button>
@@ -314,13 +399,13 @@ export default function AdminDashboardPage() {
               <div>
                 <h3 style={{ fontSize: '1.1rem' }}>{selectedGuest.full_name}</h3>
                 <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                  Doc: {selectedGuest.document_number} • Tel: {selectedGuest.phone}
+                  {t.docShort}: {selectedGuest.document_number} • {t.phoneShort}: {selectedGuest.phone}
                 </p>
               </div>
               <button
                 onClick={() => setSelectedGuest(null)}
                 className="btn btn-secondary btn-sm"
-                aria-label="Cerrar"
+                aria-label={t.close}
               >
                 <X size={16} />
               </button>
@@ -329,7 +414,7 @@ export default function AdminDashboardPage() {
             <div className="pass-preview-wrap" style={{ marginBottom: 14 }}>
               <img
                 src={selectedGuest.pass_image_url}
-                alt={`Pase QR de ${selectedGuest.full_name}`}
+                alt={`QR Pass — ${selectedGuest.full_name}`}
               />
             </div>
 
@@ -341,7 +426,7 @@ export default function AdminDashboardPage() {
               className="btn btn-primary btn-full"
             >
               <Download size={17} />
-              Abrir / Descargar imagen QR
+              {t.downloadQr}
             </a>
           </div>
         </div>
