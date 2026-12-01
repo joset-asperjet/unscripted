@@ -29,10 +29,14 @@ const ADMIN_COPY = {
     refresh: 'Actualizar',
     exportCsv: 'Exportar CSV',
     colName: 'Nombre completo',
+    colEmail: 'Correo',
     colPhone: 'Teléfono celular',
     colDoc: 'Documento',
+    colList: 'Lista VIP',
     colDate: 'Fecha registro',
     colQr: 'Pase QR',
+    yes: 'Sí',
+    no: 'No',
     loading: 'Cargando registros...',
     empty: 'No hay invitados registrados todavía.',
     viewQr: 'Ver QR',
@@ -45,7 +49,16 @@ const ADMIN_COPY = {
     docShort: 'Doc',
     phoneShort: 'Tel',
     downloadQr: 'Abrir / Descargar imagen QR',
-    csvHeaders: ['Nombre Completo', 'Telefono', 'Documento', 'Codigo QR', 'URL Imagen', 'Fecha'],
+    csvHeaders: [
+      'Nombre Completo',
+      'Correo',
+      'Telefono',
+      'Documento',
+      'Lista Unscripted',
+      'Codigo QR',
+      'URL Imagen',
+      'Fecha',
+    ],
     locale: 'es-CO',
   },
   en: {
@@ -61,10 +74,14 @@ const ADMIN_COPY = {
     refresh: 'Refresh',
     exportCsv: 'Export CSV',
     colName: 'Full name',
+    colEmail: 'Email',
     colPhone: 'Phone number',
     colDoc: 'ID Document',
+    colList: 'VIP List',
     colDate: 'Registered at',
     colQr: 'QR Pass',
+    yes: 'Yes',
+    no: 'No',
     loading: 'Loading registrations...',
     empty: 'No guests registered yet.',
     viewQr: 'View QR',
@@ -77,7 +94,16 @@ const ADMIN_COPY = {
     docShort: 'ID',
     phoneShort: 'Phone',
     downloadQr: 'Open / Download QR image',
-    csvHeaders: ['Full Name', 'Phone', 'ID Document', 'QR Code', 'Image URL', 'Date'],
+    csvHeaders: [
+      'Full Name',
+      'Email',
+      'Phone',
+      'ID Document',
+      'Unscripted List',
+      'QR Code',
+      'Image URL',
+      'Date',
+    ],
     locale: 'en-US',
   },
 };
@@ -174,6 +200,7 @@ export default function AdminDashboardPage() {
     return guests.filter(
       (g) =>
         g.full_name?.toLowerCase().includes(q) ||
+        g.email?.toLowerCase().includes(q) ||
         g.document_number?.toLowerCase().includes(q) ||
         g.phone?.toLowerCase().includes(q) ||
         g.qr_code_value?.toLowerCase().includes(q)
@@ -188,8 +215,10 @@ export default function AdminDashboardPage() {
   const handleExportCSV = () => {
     const rows = filteredGuests.map((g) => [
       `"${(g.full_name || '').replace(/"/g, '""')}"`,
+      `"${(g.email || '').replace(/"/g, '""')}"`,
       `"${(g.phone || '').replace(/"/g, '""')}"`,
       `"${(g.document_number || '').replace(/"/g, '""')}"`,
+      `"${g.join_list ? t.yes : t.no}"`,
       `"${(g.qr_code_value || '').replace(/"/g, '""')}"`,
       `"${(g.pass_image_url || '').replace(/"/g, '""')}"`,
       `"${new Date(g.created_at).toLocaleString(t.locale)}"`,
@@ -325,8 +354,10 @@ export default function AdminDashboardPage() {
               <thead>
                 <tr>
                   <th>{t.colName}</th>
+                  <th>{t.colEmail}</th>
                   <th>{t.colPhone}</th>
                   <th>{t.colDoc}</th>
+                  <th>{t.colList}</th>
                   <th>{t.colDate}</th>
                   <th style={{ textAlign: 'right' }}>{t.colQr}</th>
                 </tr>
@@ -334,13 +365,13 @@ export default function AdminDashboardPage() {
               <tbody>
                 {loading && guests.length === 0 ? (
                   <tr>
-                    <td colSpan={5} style={{ textAlign: 'center', padding: 36, color: 'var(--text-muted)' }}>
+                    <td colSpan={7} style={{ textAlign: 'center', padding: 36, color: 'var(--text-muted)' }}>
                       {t.loading}
                     </td>
                   </tr>
                 ) : filteredGuests.length === 0 ? (
                   <tr>
-                    <td colSpan={5} style={{ textAlign: 'center', padding: 36, color: 'var(--text-muted)' }}>
+                    <td colSpan={7} style={{ textAlign: 'center', padding: 36, color: 'var(--text-muted)' }}>
                       {t.empty}
                     </td>
                   </tr>
@@ -348,11 +379,30 @@ export default function AdminDashboardPage() {
                   filteredGuests.map((guest) => (
                     <tr key={guest.id}>
                       <td style={{ fontWeight: 600 }}>{guest.full_name}</td>
+                      <td style={{ color: 'var(--text-secondary)', fontSize: '0.86rem' }}>
+                        {guest.email || '—'}
+                      </td>
                       <td>{guest.phone}</td>
                       <td>
                         <code style={{ color: '#7dd3fc', fontSize: '0.88rem' }}>
                           {guest.document_number}
                         </code>
+                      </td>
+                      <td>
+                        <span
+                          style={{
+                            fontSize: '0.75rem',
+                            fontWeight: 600,
+                            padding: '3px 8px',
+                            borderRadius: 999,
+                            background: guest.join_list
+                              ? 'rgba(16, 185, 129, 0.16)'
+                              : 'rgba(148, 163, 184, 0.12)',
+                            color: guest.join_list ? '#34d399' : '#94a3b8',
+                          }}
+                        >
+                          {guest.join_list ? t.yes : t.no}
+                        </span>
                       </td>
                       <td style={{ color: 'var(--text-secondary)', fontSize: '0.84rem' }}>
                         {new Date(guest.created_at).toLocaleString(t.locale, {

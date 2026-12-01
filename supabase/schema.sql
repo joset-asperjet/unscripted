@@ -7,8 +7,10 @@
 create table if not exists public.guests (
   id uuid primary key default gen_random_uuid(),
   full_name text not null,
+  email text not null default '',
   phone text not null,
   document_number text not null,
+  join_list boolean not null default false,
   qr_code_value text not null unique,
   pass_image_url text,
   created_at timestamptz not null default now()

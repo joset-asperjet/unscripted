@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import {
   User,
+  Mail,
   Phone,
   CreditCard,
   Instagram,
@@ -30,10 +31,15 @@ const COPY = {
     step3: '3. Tu QR',
     fullNameLabel: 'Nombre completo',
     fullNamePlaceholder: 'Ej. Camilo Restrepo',
+    emailLabel: 'Correo electrónico',
+    emailPlaceholder: 'Ej. camilo@correo.com',
     phoneLabel: 'Teléfono celular',
     phonePlaceholder: 'Ej. 300 123 4567',
     docLabel: 'Número de documento',
     docPlaceholder: 'Ej. 1020304050',
+    joinListText:
+      'Únete a la lista de Unscripted. Recibe códigos de descuento anticipados, prioridad en guestlist y descuentos para miembros en próximos eventos.',
+    joinListSub: 'Puedes salirte cuando quieras.',
     continueToSteps: 'Continuar a los requisitos',
     backToFlyer: 'Ver flyer',
     stepsIntro: 'Antes de generar tu pase con código QR, completa estos 2 pasos rápidos:',
@@ -74,10 +80,15 @@ const COPY = {
     step3: '3. Your QR',
     fullNameLabel: 'Full name',
     fullNamePlaceholder: 'e.g. Alex Morgan',
+    emailLabel: 'Email address',
+    emailPlaceholder: 'e.g. alex@email.com',
     phoneLabel: 'Phone number',
     phonePlaceholder: 'e.g. +57 300 123 4567',
     docLabel: 'ID / Passport number',
     docPlaceholder: 'e.g. 1020304050',
+    joinListText:
+      'Join the Unscripted list. Get early access discount codes, guestlist priority and member discounts for future events.',
+    joinListSub: 'Unsubscribe anytime.',
     continueToSteps: 'Continue to requirements',
     backToFlyer: 'View flyer',
     stepsIntro: 'Before generating your QR pass, please complete these 2 quick steps:',
@@ -116,8 +127,10 @@ export default function GuestlistPage() {
   const [step, setStep] = useState(0); // 0: Flyer hero, 1: Datos, 2: Requisitos, 3: Pase QR
   const [formData, setFormData] = useState({
     fullName: '',
+    email: '',
     phone: '',
     documentNumber: '',
+    joinList: false,
   });
 
   const [followedIg, setFollowedIg] = useState(false);
@@ -129,13 +142,19 @@ export default function GuestlistPage() {
   const [generatedPass, setGeneratedPass] = useState(null);
 
   const handleChange = (e) => {
-    setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+    const { name, value, type, checked } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: type === 'checkbox' ? checked : value }));
     setError('');
   };
 
   const handleNextToRequirements = (e) => {
     e.preventDefault();
-    if (!formData.fullName.trim() || !formData.phone.trim() || !formData.documentNumber.trim()) {
+    if (
+      !formData.fullName.trim() ||
+      !formData.email.trim() ||
+      !formData.phone.trim() ||
+      !formData.documentNumber.trim()
+    ) {
       setError(t.errorFillFields);
       return;
     }
@@ -193,6 +212,7 @@ export default function GuestlistPage() {
 
       const cleanDoc = formData.documentNumber.trim();
       const cleanName = formData.fullName.trim();
+      const cleanEmail = formData.email.trim();
       const cleanPhone = formData.phone.trim();
       const qrValue = `UNSCRIPTED-GU2026|${uniqueId.slice(0, 8).toUpperCase()}|${cleanDoc}`;
 
@@ -224,8 +244,10 @@ export default function GuestlistPage() {
         const { error: insertError } = await supabase.from('guests').insert({
           id: uniqueId,
           full_name: cleanName,
+          email: cleanEmail,
           phone: cleanPhone,
           document_number: cleanDoc,
+          join_list: formData.joinList,
           qr_code_value: qrValue,
           pass_image_url: publicUrlData.publicUrl,
         });
@@ -398,6 +420,25 @@ export default function GuestlistPage() {
               </div>
 
               <div className="form-group">
+                <label className="form-label" htmlFor="email">
+                  {t.emailLabel}
+                </label>
+                <div className="input-wrap">
+                  <Mail size={17} className="input-icon" />
+                  <input
+                    id="email"
+                    name="email"
+                    type="email"
+                    className="input"
+                    placeholder={t.emailPlaceholder}
+                    value={formData.email}
+                    onChange={handleChange}
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className="form-group">
                 <label className="form-label" htmlFor="phone">
                   {t.phoneLabel}
                 </label>
@@ -416,7 +457,7 @@ export default function GuestlistPage() {
                 </div>
               </div>
 
-              <div className="form-group" style={{ marginBottom: 22 }}>
+              <div className="form-group">
                 <label className="form-label" htmlFor="documentNumber">
                   {t.docLabel}
                 </label>
@@ -434,6 +475,19 @@ export default function GuestlistPage() {
                   />
                 </div>
               </div>
+
+              <label className={`checkbox-card ${formData.joinList ? 'checked' : ''}`}>
+                <input
+                  type="checkbox"
+                  name="joinList"
+                  checked={formData.joinList}
+                  onChange={handleChange}
+                />
+                <span className="checkbox-text">
+                  {t.joinListText}
+                  <span className="checkbox-sub">{t.joinListSub}</span>
+                </span>
+              </label>
 
               <div style={{ display: 'flex', gap: 10 }}>
                 <button
